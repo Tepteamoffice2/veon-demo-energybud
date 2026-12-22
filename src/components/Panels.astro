@@ -1,0 +1,99 @@
+---
+import { Image, getImage } from "astro:assets";
+import Section from "./Section.astro";
+import FutureLink from "./FutureLink.astro";
+import { COLOURS, PRICES, THICKNESS, money, SOON } from "../data/shop";
+
+const photos = import.meta.glob<{ default: ImageMetadata }>("../assets/panels/*.webp", { eager: true });
+const swatches = import.meta.glob<{ default: ImageMetadata }>("../assets/swatches/*.webp", { eager: true });
+const items = await Promise.all(COLOURS.map(async (c) => {
+  const src = photos[`../assets/panels/${c.id}.webp`].default;
+  const make = (w: number) => getImage({ src, width: Math.min(w, src.width), format: "webp", quality: 76 });
+  const [l, s] = await Promise.all([make(1240), make(720)]);
+  return { ...c, src, srcset: `${s.src} ${Math.min(720, src.width)}w, ${l.src} ${Math.min(1240, src.width)}w`, s: s.src, sw: swatches[`../assets/swatches/${c.id}.webp`].default };
+}));
+const alt = (c: { name: string; alt: string }) => `Термопанель «${c.name}»: ${c.alt}`;
+const first = items[0];
+const priced = (t: number): t is 50 | 100 => t in PRICES;
+---
+<Section id="termopaneli" rec="R-003" class="section">
+  <div class="container">
+    <h2>16 розцвіток, ціна однакова</h2>
+    <div class="show">
+      <figure class="show__main">
+        <img data-panel src={first.s} srcset={first.srcset} sizes="(min-width: 1080px) 600px, 100vw" width="1240" height="930" alt={alt(first)} loading="lazy" decoding="async" />
+        <figcaption>
+          <h3 data-panel-name>{first.name}</h3>
+          <button class="link js-only" type="button" data-try>Приміряти на стіні</button>
+          <span class="note js-only" data-try-note hidden>Приміряти можна шість розцвіток</span>
+        </figcaption>
+      </figure>
+      <fieldset class="show__set">
+        <legend class="visually-hidden">Розцвітка термопанелі</legend>
+        {items.map((c, i) => (
+          <label class="sample">
+            <input type="radio" name="panel" value={c.id} checked={i === 0} data-name={c.name} data-alt={alt(c)} data-src={c.s} data-srcset={c.srcset} data-wall={c.wall ? "1" : undefined} />
+            <Image class="sample__img" src={c.sw} alt="" width={280} height={210} />
+            <span class="sample__tick" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="currentColor" stroke-width="2" /></svg></span>
+            <span class="sample__name">{c.name}</span>
+          </label>
+        ))}
+      </fieldset>
+    </div>
+    <p class="all"><FutureLink note={SOON}>Усі товари з термопанелей</FutureLink></p>
+
+    <ul class="cut" data-grow style={`--cut-tile:url("${first.sw.src}")`}>
+      {THICKNESS.map((t, i) => (
+        <li style={`--mm:${t};--i:${i}`}>
+          <div class="cut__slab" aria-hidden="true"><span class="cut__face"></span><span class="cut__foam"></span></div>
+          <div class="cut__text">
+            <h3>{t} мм</h3>
+            {priced(t) ? <p class="nowrap"><strong>{money(PRICES[t])} грн/м²</strong></p> : <p class="note">Ціну уточнюйте у менеджера</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="note cut__note">Товщина утеплювача в одному масштабі, облицювання показано умовно</p>
+  </div>
+</Section>
+<style>
+  .show { display: grid; gap: var(--space-32); margin-top: var(--space-32); }
+  .show__main img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; object-position: 0 50%; border-radius: var(--radius); background: var(--color-border); }
+  figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--space-24); min-height: var(--control); margin-top: var(--space-8); }
+  .show__set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-16) var(--space-8); }
+  .show__set .sample__img { aspect-ratio: 4 / 3; height: auto; }
+  .sample__name { display: block; margin-top: var(--space-8); font-size: var(--text-small); line-height: 1.25; }
+  .sample input:checked ~ .sample__name { font-weight: 600; }
+  .all { margin-top: var(--space-24); font-weight: 600; color: var(--color-muted); }
+  .all :global(.future-link) { min-height: var(--tap); }
+
+  .cut { display: grid; gap: var(--space-16); margin-top: var(--space-48); }
+  .cut li { display: grid; grid-template-columns: 128px minmax(0, 1fr); align-items: center; gap: var(--space-16); }
+  .cut__slab { display: flex; height: 72px; --px: .5px; }
+  .cut__face { flex: none; width: 14px; background: var(--color-text) var(--cut-tile, none) 0 0 / auto 88px; border-radius: var(--radius) 0 0 var(--radius); }
+  .cut__foam { flex: none; width: calc(var(--mm) * var(--px)); background: radial-gradient(circle at 30% 30%, var(--color-muted-dark) 1.5px, transparent 2px) 0 0 / 11px 11px var(--color-surface); border: 1px solid var(--color-border); border-left: 0; transform-origin: 0 50%; }
+  .cut__note { margin-top: var(--space-24); }
+  .all :global(.future-link) { display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 var(--space-16); border: 1px solid var(--color-border); border-radius: var(--radius); }
+  /* Growth of the insulation: from the facing outwards, once. Hidden only while scripting runs and the block has not been seen. */
+  :global(.js) .cut .cut__foam { transition: transform var(--dur-grow) var(--ease-out); }
+  :global(.js) .cut:not(:global(.is-seen)) .cut__foam { transform: scaleX(0); }
+
+  @media (min-width: 375px) { .show__set { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (min-width: 768px) {
+    .show { margin-top: var(--space-48); }
+    /* Offset courses: every second row moves by half a sample. */
+    .show__set { grid-template-columns: repeat(9, minmax(0, 1fr)); gap: var(--space-24) var(--space-8); }
+    .sample { grid-column: span 2; }
+    .sample:nth-of-type(8n + 5) { grid-column: 2 / span 2; }
+    .cut { grid-template-columns: repeat(5, auto); justify-content: space-between; gap: var(--space-24); margin-top: var(--space-72); }
+    .cut li { grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space-16); }
+    .cut__slab { height: 176px; --px: .5px; }
+    .cut li { max-width: 220px; }
+    :global(.js) .cut .cut__foam { transition-delay: calc(var(--i) * 60ms); }
+  }
+  @media (min-width: 1080px) {
+    .show { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--space-48); align-items: start; }
+    .cut__slab { --px: 1px; }
+  }
+  @media (prefers-reduced-motion: reduce) { :global(.js) .cut:not(:global(.is-seen)) .cut__foam { transform: none; } }
+</style>

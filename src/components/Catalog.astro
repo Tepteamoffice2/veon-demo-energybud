@@ -1,0 +1,61 @@
+---
+import Section from "./Section.astro";
+import FutureLink from "./FutureLink.astro";
+import { CATALOG, SOON } from "../data/shop";
+const icons = import.meta.glob<{ default: { src: string } }>("../assets/client/icons/*.svg", { eager: true });
+const icon = (n: number) => icons[`../assets/client/icons/${n}.svg`].default.src;
+---
+<Section id="catalog" rec="R-005" class="section cat">
+  <div class="container">
+    <div class="cat__head">
+      <h2>Від утеплювача до ламінату: 15 напрямів</h2>
+      <a class="btn" href="#contacts">Дізнатися ціну</a>
+    </div>
+    <div class="cat__wall">
+      {CATALOG.map((g) => (
+        <div class="cat__group">
+          <h3>{g.group}</h3>
+          <div class="cat__courses">
+            {g.courses.map((course) => (
+              <ul class="course">
+                {course.map((d) => (
+                  <li>
+                    {d.href
+                      ? <a class="brick brick--live" href={d.href}><img src={icon(d.icon)} width="24" height="24" alt="" loading="lazy" />{d.name}</a>
+                      : <FutureLink note={SOON} class="brick"><img src={icon(d.icon)} width="24" height="24" alt="" loading="lazy" />{d.name}</FutureLink>}
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+</Section>
+<style>
+  .cat { --color-focus: var(--color-surface); background: var(--color-text); color: var(--color-surface); }
+  .cat__head { display: grid; gap: var(--space-24); justify-items: start; }
+  .cat__wall { display: grid; gap: var(--space-32); margin-top: var(--space-48); }
+  h3 { color: var(--color-muted-dark); margin-bottom: var(--space-12); }
+  .cat__courses, .course { display: grid; gap: var(--space-8); }
+  .cat :global(.brick) { display: flex; width: 100%; align-items: center; gap: var(--space-12); min-height: 48px; padding: var(--space-8) var(--space-16); background: var(--color-surface); color: var(--color-text); border-radius: var(--radius); line-height: 1.25; text-decoration: none; transition: background-color var(--dur-press) var(--ease-out), transform var(--dur-press) var(--ease-out); }
+  .cat :global(.brick img) { flex: none; width: 24px; height: 24px; }
+  .cat :global(.brick--live) { font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--color-accent); }
+  .cat :global(.brick:active) { background: var(--color-muted-dark); transform: translateY(1px); }
+  .cat :global(.future-link__note[aria-hidden="true"]) { top: 50%; left: auto; right: var(--space-8); translate: 0 -50%; }
+  @media (hover: hover) { .cat :global(.brick:hover) { background: var(--color-bg); } }
+  @media (min-width: 1080px) {
+    .cat__head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+    h2 { max-width: 16em; }
+    .cat__wall { gap: var(--space-24); }
+    .cat__group { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: var(--space-24); }
+    h3 { margin: 0; line-height: 56px; white-space: nowrap; }
+    .course { display: flex; flex-wrap: wrap; }
+    .cat :global(.brick) { width: auto; min-height: 56px; gap: var(--space-8); padding-inline: var(--space-16); white-space: nowrap; }
+    /* Courses are laid with an offset, like brickwork. */
+    .course:nth-child(even), .cat__group:nth-child(odd):not(:first-child) .course { margin-left: clamp(28px, 11.25vw - 116px, 56px); }
+    .cat :global(.future-link__note[aria-hidden="true"]) { top: calc(100% + var(--space-4)); left: 0; right: auto; translate: none; background: var(--color-bg); color: var(--color-text); }
+  }
+  @media (prefers-reduced-motion: reduce) { .cat :global(.brick:active) { transform: none; } }
+</style>

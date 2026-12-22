@@ -1,0 +1,54 @@
+---
+import Section from "./Section.astro";
+import { PRICES, money } from "../data/shop";
+---
+<Section id="rozrakhunok" rec="R-004" class="section est">
+  <div class="container est__grid">
+    <div class="est__main">
+      <h2>Скільки коштуватиме ваш фасад</h2>
+      <div class="est__field js-only">
+        <label for="area">Площа фасаду, м²</label>
+        <input id="area" type="text" inputmode="decimal" autocomplete="off" value="100" aria-describedby="area-hint area-error" />
+        <p class="note" id="area-hint" data-hint>приклад</p>
+        <p class="est__error" id="area-error" role="alert" data-error></p>
+      </div>
+      <p class="no-js est__example">Приклад для площі 100 м²</p>
+    </div>
+    <dl class="est__sums" aria-live="polite">
+      {([50, 100] as const).map((t) => (
+        <div>
+          <dt>{t} мм, {money(PRICES[t])} грн/м²</dt>
+          <dd><span class="num" data-sum={t}>{money(PRICES[t] * 100)}</span> грн</dd>
+        </div>
+      ))}
+    </dl>
+    <div class="est__foot">
+      <p class="note">Це площа, помножена на ціну за м². Підрізку, кути й доставку не враховано: підсумок уточнить менеджер.</p>
+      <a class="link" href="#contacts">Уточнити підсумок у менеджера</a>
+    </div>
+  </div>
+</Section>
+<style>
+  .est { background: var(--color-surface); }
+  .est__grid { display: grid; gap: var(--space-32); }
+  .est__field { margin-top: var(--space-32); }
+  .est__field label { display: block; margin-bottom: var(--space-8); font-size: var(--text-small); font-weight: 600; }
+  input { width: 100%; max-width: 240px; min-height: var(--control); padding: 0 var(--space-16); font-size: var(--text-h3); font-weight: 600; font-variant-numeric: tabular-nums; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); }
+  input[aria-invalid="true"] { border-color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent); }
+  .est__field .note, .est__error { margin-top: var(--space-8); font-size: var(--text-small); line-height: 1.45; }
+  .est__error { color: var(--color-accent); font-weight: 600; }
+  .est__error:empty { display: none; }
+  .est__example { margin-top: var(--space-24); }
+  .est__sums { display: grid; gap: var(--space-24); font-weight: 600; }
+  .est__sums dt { font-size: var(--text-small); color: var(--color-muted); }
+  .est__sums dd { white-space: nowrap; }
+  .est__sums .num { font-size: var(--text-price); line-height: 1.15; }
+  .est__foot { display: grid; gap: var(--space-8); }
+  @media (min-width: 1080px) {
+    .est__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--space-72); align-items: end; }
+    .est__sums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .est__main { grid-row: span 2; }
+    .est__foot { grid-column: 2; }
+    .est__field { min-height: 116px; }
+  }
+</style>

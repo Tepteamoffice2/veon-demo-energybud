@@ -1,0 +1,161 @@
+---
+import { Image, getImage } from "astro:assets";
+import Section from "./Section.astro";
+import { COLOURS, WALL_IDS, PRICES, OLD_PRICES, money, REGION_OPTIONS, TELEGRAM } from "../data/shop";
+
+const tiles = import.meta.glob<{ default: ImageMetadata }>("../assets/wall/*.jpg", { eager: true });
+const swatches = import.meta.glob<{ default: ImageMetadata }>("../assets/swatches/*.webp", { eager: true });
+const walls = await Promise.all(WALL_IDS.map(async (id) => {
+  const src = tiles[`../assets/wall/${id}.jpg`].default;
+  const [l, s] = await Promise.all([1264, 880].map((width) => getImage({ src, width, format: "webp", quality: 74 })));
+  return { ...COLOURS.find((c) => c.id === id)!, l: l.src, s: s.src, sw: swatches[`../assets/swatches/${id}.webp`].default };
+}));
+const first = walls[0];
+const wallStyle = `--tile-l:url("${first.l}");--tile-s:url("${first.s}")`;
+---
+<Section id="hero" rec="R-001" class="hero">
+  <div class="container hero__copy">
+    <h1 data-rec="R-007">Будівельні матеріали <span class="nowrap">й термопанелі</span> <span class="nowrap">з доставкою</span> <span class="nowrap">у вашу область</span></h1>
+    <p class="hero__lead">16 розцвіток фасадних термопанелей за однією ціною. Оберіть свою й подивіться на стіні.</p>
+  </div>
+
+  <div class="wall" id="wall" style={wallStyle} aria-hidden="true"><div class="wall__layer"></div><div class="wall__layer wall__next" hidden></div></div>
+
+  <div class="container hero__dock">
+    <div class="panel" role="group" aria-label="Вибір термопанелі та дзвінок">
+      <div class="panel__price">
+        <p class="panel__name js-only"><span class="visually-hidden">Розцвітка: </span><strong data-colour-name>{first.name}</strong></p>
+        <p class="price js-only" aria-live="polite">
+          <span class="price__now"><span class="num" data-price>{money(PRICES[50])}</span> <span class="price__unit">грн/м²</span></span>
+          <span class="price__was note"><span data-price-note>товщина 50 мм</span>, <span class="visually-hidden">стара ціна </span><s data-price-old>{money(OLD_PRICES[50])}</s></span>
+        </p>
+        <dl class="no-js both">
+          {([50, 100] as const).map((t) => <div><dt>{t} мм</dt><dd><span class="num">{money(PRICES[t])}</span> грн/м²</dd></div>)}
+        </dl>
+      </div>
+
+      <div class="panel__choice" data-choice>
+        <fieldset class="js-only colours">
+          <legend>Розцвітка</legend>
+          <div class="colours__row">
+            {walls.map((w, i) => (
+              <label class="sample" title={w.name}>
+                <input type="radio" name="wall" value={w.id} checked={i === 0} data-name={w.name} data-l={w.l} data-s={w.s} />
+                <Image class="sample__img" src={w.sw} alt="" width={112} height={112} fit="cover" loading="eager" />
+                <span class="sample__tick" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12"><path d="M2 6.5 5 9l5-6" fill="none" stroke="currentColor" stroke-width="2" /></svg></span>
+                <span class="visually-hidden">{w.name}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset class="js-only thickness">
+          <legend>Товщина</legend>
+          <div class="thickness__row">
+            {([50, 100] as const).map((t) => (
+              <label><input type="radio" name="thickness" value={t} checked={t === 50} data-price={money(PRICES[t])} data-old={money(OLD_PRICES[t])} /><span>{t} мм</span></label>
+            ))}
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="panel__call" data-call-block data-rec="R-002">
+        <div class="field js-only">
+          <label for="region">Ваша область</label>
+          <select id="region" autocomplete="off">
+            <option value="">Оберіть область</option>
+            {REGION_OPTIONS.map((r) => <option value={r.group}>{r.name}</option>)}
+            <option value="b">Інша область</option>
+          </select>
+        </div>
+        <a class="btn panel__btn" href="#contacts" data-call>Обрати номер</a>
+        <p class="panel__more"><a class="link" data-call-second hidden></a><a class="link" href={TELEGRAM} rel="noopener">Написати в Telegram</a></p>
+        <p class="visually-hidden" aria-live="polite" data-call-status></p>
+      </div>
+      <p class="panel__caption note">Візуалізація з фото панелей. Реальний відтінок може відрізнятися</p>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .hero { display: flex; flex-direction: column; }
+  .hero__copy { padding-block: var(--space-16) var(--space-12); }
+  .hero__lead { margin-top: var(--space-8); font-size: var(--text-small); line-height: 1.4; color: var(--color-muted); }
+
+  .wall { position: relative; height: 150px; clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 var(--course), calc(100% - 4 * var(--half)) var(--course), calc(100% - 4 * var(--half)) 0); }
+  .wall__layer { position: absolute; inset: 0; background: var(--color-text) var(--tile-s) right 0 top 0 / calc(8 * var(--half)) auto; }
+  .wall__layer::before { content: ""; position: absolute; width: var(--half); }
+  .wall__next[hidden] { display: none; }
+
+  .hero__dock { width: 100%; background: var(--color-surface); padding: var(--space-12) var(--gutter) var(--space-24); }
+  .panel { display: flex; flex-direction: column; gap: var(--space-12); }
+  .panel__price { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--space-16); }
+  .panel__name { font-size: var(--text-body); line-height: 1.2; }
+  .price { text-align: right; }
+  .price__now { display: block; white-space: nowrap; line-height: 1; }
+  .price__now .num { display: inline-block; font-size: var(--text-price); }
+  .price__unit { font-weight: 600; }
+  .price__was { display: block; font-variant-numeric: tabular-nums; }
+  .both { display: flex; gap: var(--space-32); }
+  .both dt { font-size: var(--text-small); color: var(--color-muted); }
+  .both dd { white-space: nowrap; }
+  .both .num { font-size: var(--text-large); }
+  .panel__choice { display: flex; flex-direction: column; gap: var(--space-12); }
+  legend, .field label { display: block; padding: 0; margin-bottom: var(--space-8); font-size: var(--text-small); line-height: 1.2; font-weight: 600; }
+  .colours__row { display: grid; grid-template-columns: repeat(6, 44px); justify-content: space-between; max-width: 400px; }
+  .colours .sample__img { width: 44px; height: 44px; }
+  .thickness { display: flex; }
+  .thickness__row { display: grid; grid-template-columns: 1fr 1fr; }
+  .thickness label { position: relative; cursor: pointer; }
+  .thickness input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .thickness span { display: grid; place-items: center; min-height: var(--tap); padding: 0 var(--space-16); font-weight: 600; white-space: nowrap; border: 1px solid var(--color-border); border-radius: var(--radius) 0 0 var(--radius); transition: background-color var(--dur-press) var(--ease-out), color var(--dur-press) var(--ease-out); }
+  .thickness label + label span { border-left: 0; border-radius: 0 var(--radius) var(--radius) 0; }
+  .thickness input:checked + span { background: var(--color-text); color: var(--color-bg); border-color: var(--color-text); }
+  .thickness input:focus-visible + span { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  select { width: 100%; min-height: var(--control); padding: 0 var(--space-12); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius); cursor: pointer; }
+  .panel__call { display: grid; gap: var(--space-12); }
+  .panel__btn { width: 100%; }
+  .panel__more { display: flex; justify-content: space-between; gap: var(--space-16); font-size: var(--text-small); }
+  .panel__more .link { white-space: nowrap; }
+
+  @media (max-width: 767px) {
+    .thickness { align-items: center; }
+    .thickness legend { float: left; margin: 0; padding-right: var(--space-16); line-height: var(--tap); }
+    .thickness { display: block; }
+    .thickness__row { display: inline-grid; float: right; }
+    .field { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-16); }
+    .field label { margin: 0; }
+  }
+  @media (max-width: 767px) and (max-height: 740px) { .wall { height: 96px; } }
+
+  @media (min-width: 768px) {
+    .hero { display: grid; grid-template-rows: auto 1fr; min-height: min(calc(100svh - var(--header-h)), 860px); }
+    .hero__copy { grid-area: 1 / 1; padding-block: var(--space-32) var(--space-24); position: relative; z-index: 1; }
+    h1 { text-wrap: balance; }
+    h1, .hero .hero__lead { max-width: calc(100% - 4 * var(--half) + var(--gutter) - var(--space-8)); }
+    .hero__lead { margin-top: var(--space-16); font-size: var(--text-body); line-height: 1.55; }
+    /* Three courses climb to the right, half a brick per step; every edge falls on a joint. */
+    .wall { grid-area: 2 / 1; height: auto; margin-top: calc(-3 * var(--course)); --s: var(--half); --c: var(--course);
+      clip-path: polygon(100% 0, 100% 100%, 0 100%, 0 calc(3 * var(--c)), calc(100% - 4 * var(--s)) calc(3 * var(--c)), calc(100% - 4 * var(--s)) calc(2 * var(--c)), calc(100% - 3 * var(--s)) calc(2 * var(--c)), calc(100% - 3 * var(--s)) var(--c), calc(100% - 2 * var(--s)) var(--c), calc(100% - 2 * var(--s)) 0); }
+    .wall__layer { background-image: var(--tile-l); }
+    .hero__dock { grid-area: 2 / 1; align-self: end; position: relative; width: min(100% - 2 * var(--gutter), var(--container)); padding: 0; background: none; margin-block: calc(2 * var(--course)) var(--space-32); }
+    .panel { display: grid; grid-template-columns: 1fr minmax(260px, 288px); gap: var(--space-24) var(--space-32); align-items: start; padding: var(--space-24) var(--space-32); background: var(--color-surface); border-radius: var(--radius); box-shadow: var(--shadow-panel); }
+    .panel__choice { flex-direction: row; justify-content: space-between; gap: var(--space-32); grid-area: 1 / 1 / auto / span 2; }
+    .panel__price { grid-area: 2 / 1; display: block; }
+    .panel__call { grid-area: 2 / 2; }
+    .panel__caption { grid-column: 1 / -1; }
+    .price { text-align: left; }
+    .colours__row { grid-template-columns: repeat(6, 48px); gap: var(--space-12); }
+    .colours .sample__img { width: 48px; height: 48px; }
+    .thickness { display: block; }
+    .thickness span { min-height: 48px; }
+    .price__now { padding-top: var(--space-4); }
+    .price__was { margin-top: var(--space-8); }
+  }
+  @media (min-width: 1240px) {
+    .panel { grid-template: auto 1fr / auto 1fr 288px; gap: var(--space-8) var(--space-32); }
+    .panel__choice { grid-area: 1 / 1; }
+    .panel__price { grid-area: 1 / 2 / span 2; justify-self: center; }
+    .panel__call { grid-area: 1 / 3 / span 2; }
+    .panel__caption { grid-area: 2 / 1; max-width: 34ch; margin-top: var(--space-4); }
+  }
+</style>

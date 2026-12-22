@@ -1,0 +1,28 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Panels from "../components/Panels.astro";
+import Estimate from "../components/Estimate.astro";
+import Catalog from "../components/Catalog.astro";
+import Delivery from "../components/Delivery.astro";
+import Contacts from "../components/Contacts.astro";
+import { REGION_GROUPS, SOCIALS, TELEGRAM } from "../data/shop";
+
+// Confirmed facts only: no address, rating or reviews.
+const org = {
+  "@context": "https://schema.org", "@type": "Organization", name: "EnergyBud", areaServed: "UA",
+  sameAs: [...SOCIALS.map((s) => s.href), TELEGRAM],
+  contactPoint: REGION_GROUPS.flatMap((g) => g.phones.map((p) => ({ "@type": "ContactPoint", contactType: "sales", telephone: `+38${p.replace(/\D/g, "")}`, availableLanguage: "uk" }))),
+};
+---
+<Base lang="uk" title="Термопанелі та будівельні матеріали з доставкою — EnergyBud" description="Фасадні термопанелі від 1 090 грн/м², 16 розцвіток. Утеплення, гіпсокартон, суміші, покрівля. Доставка по областях, оплата при отриманні.">
+  <script is:inline type="application/ld+json" slot="head" set:html={JSON.stringify(org)} />
+  <Header slot="header" />
+  <Hero />
+  <Panels />
+  <Estimate />
+  <Catalog />
+  <Delivery />
+  <Contacts />
+</Base>

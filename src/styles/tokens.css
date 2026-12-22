@@ -1,0 +1,62 @@
+/* Hallmark · shape: brick courses, stepped edges, offset rows · genre: modern-minimal · theme: custom · job: buy · idea: "Try the wall on first: the page is laid like a facade and wears the colour the buyer picks" · vibe: "solid, tactile, direct, brick by brick"
+ * paper: #EEF1F4 · accent: #D5121B · display: Geologica · body: Golos Text · hero: stepped full-width brick wall with one order panel · nav: single row, four anchors and call · footer: compact, on the contacts red field · imagery: client photos · signature: the whole wall re-lays in the chosen colour
+ * axes: light/heavy-sans/red · posture: full-palette · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: E, the wall is rebuilt from small client photos; it is shown below its native size and captioned as a visualisation */
+/* Hallmark · waive 44c · custom hero, the wall is a full-width band under the headline with the order panel on it · the wall is the ground of the page, not a picture beside the text */
+/* Hallmark · dismissed 28a · the first screen has no lazy image: its wall is a CSS background and the lazy photos start below the fold */
+/* Source of every value: design/concept.md, "Дизайн-система для FULL". */
+@font-face { font-family: "Geologica"; font-weight: 100 900; font-display: swap; src: url("../assets/fonts/geologica-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Geologica"; font-weight: 100 900; font-display: swap; src: url("../assets/fonts/geologica-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+02BB-02BC, U+2000-206F, U+20AC, U+2212; }
+@font-face { font-family: "Golos Text"; font-weight: 400 900; font-display: swap; src: url("../assets/fonts/golos-text-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Golos Text"; font-weight: 400 900; font-display: swap; src: url("../assets/fonts/golos-text-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF, U+02BB-02BC, U+2000-206F, U+20AC, U+2212; }
+
+:root {
+  --color-bg: #EEF1F4;
+  --color-surface: #FCFDFD;
+  --color-text: #1D2025;
+  --color-muted: #525A65;
+  --color-muted-dark: #B4BCC6;
+  --color-border: #7D8793;
+  --color-brand: #ED1B23;
+  --color-accent: #D5121B;
+  --color-accent-hover: #B00D15;
+  --color-accent-ink: #FCFDFD;
+  --color-focus: var(--color-text);
+  --shadow-panel: 0 16px 40px rgb(29 32 37 / .28);
+
+  --font-display: "Geologica", system-ui, sans-serif;
+  --font-body: "Golos Text", system-ui, sans-serif;
+  --text-h1: clamp(1.6rem, 8.1vw, 2rem);
+  --text-price: 2.25rem;
+  --text-h2: 1.875rem;
+  --text-large: 1.5rem;
+  --text-h3: 1.25rem;
+  --text-body: 1.0625rem;
+  --text-small: .9375rem;
+
+  --space-4: 4px; --space-8: 8px; --space-12: 12px; --space-16: 16px; --space-24: 24px;
+  --space-32: 32px; --space-48: 48px; --space-72: 72px; --space-112: 112px;
+  --gutter: 20px;
+  --container: 1280px;
+  --section: var(--space-72);
+  --header-h: 60px;
+  --tap: 44px;
+  --control: 52px;
+  --radius: 4px;
+
+  /* Wall module: half a brick wide, one course high (tile 1264 x 636 px = 8 halves x 6 courses). */
+  --half: 56px;
+  --course: calc(var(--half) * .6709);
+
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --dur-press: 150ms;
+  --dur-price: 200ms;
+  --dur-grow: 400ms;
+}
+@media (min-width: 768px) {
+  :root {
+    --gutter: 40px; --section: var(--space-112); --header-h: 72px; --half: clamp(56px, 7.3vw, 104px);
+    --text-h1: clamp(2.75rem, 4.45vw, 4rem); --text-price: 3.5rem; --text-h2: 3rem; --text-large: 2.5rem; --text-h3: 1.5rem; --text-body: 1.125rem;
+    --dur-grow: 600ms;
+  }
+}

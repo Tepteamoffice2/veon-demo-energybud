@@ -1,0 +1,24 @@
+---
+import Section from "./Section.astro";
+---
+<Section id="delivery" rec="R-006" class="section">
+  <div class="container">
+    <h2>Термопанелі веземо по всій Україні</h2>
+    <p class="where">Інші матеріали доставляємо у Львівську, Івано-Франківську, Тернопільську, Закарпатську, Чернівецьку, Волинську, Рівненську, Хмельницьку, Вінницьку, Житомирську, Київську та інші області.</p>
+    <div class="terms">
+      <div><h3>Оплата</h3><p>При отриманні, на складі або на рахунок</p></div>
+      <div><h3>Самовивіз</h3><p>Самовивіз зі складу: адресу уточніть у <a href="#contacts">менеджера</a></p></div>
+      <div><h3>Постачальники й консультація</h3><p>Працюємо з постачальниками з України, Німеччини, Польщі та інших країн. Допоможемо підібрати матеріал безкоштовно.</p></div>
+    </div>
+  </div>
+</Section>
+<style>
+  .where { max-width: none; margin-top: var(--space-24); font-size: var(--text-h3); line-height: 1.35; }
+  .terms { display: grid; gap: var(--space-32); margin-top: var(--space-48); }
+  .terms p { margin-top: var(--space-8); }
+  .terms a { font-weight: 600; text-underline-offset: 4px; }
+  @media (min-width: 768px) {
+    .where { font-size: clamp(1.75rem, 2.5vw, 2.25rem); line-height: 1.3; margin-top: var(--space-32); }
+    .terms { grid-template-columns: 3fr 3fr 6fr; gap: var(--space-48); margin-top: var(--space-72); }
+  }
+</style>
