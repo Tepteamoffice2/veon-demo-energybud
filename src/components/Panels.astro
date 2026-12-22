@@ -42,7 +42,7 @@ const priced = (t: number): t is 50 | 100 => t in PRICES;
     </div>
     <p class="all"><FutureLink note={SOON}>Усі товари з термопанелей</FutureLink></p>
 
-    <ul class="cut" data-grow style={`--cut-tile:url("${first.sw.src}")`}>
+    <ul class="cut" data-grow style={`--cut-tile:url(${first.sw.src})`}>
       {THICKNESS.map((t, i) => (
         <li style={`--mm:${t};--i:${i}`}>
           <div class="cut__slab" aria-hidden="true"><span class="cut__face"></span><span class="cut__foam"></span></div>

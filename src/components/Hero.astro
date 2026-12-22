@@ -11,7 +11,7 @@ const walls = await Promise.all(WALL_IDS.map(async (id) => {
   return { ...COLOURS.find((c) => c.id === id)!, l: l.src, s: s.src, sw: swatches[`../assets/swatches/${id}.webp`].default };
 }));
 const first = walls[0];
-const wallStyle = `--tile-l:url("${first.l}");--tile-s:url("${first.s}")`;
+const wallStyle = `--tile-l:url(${first.l});--tile-s:url(${first.s})`;
 ---
 <Section id="hero" rec="R-001" class="hero">
   <div class="container hero__copy">
